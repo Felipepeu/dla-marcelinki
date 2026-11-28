@@ -230,6 +230,24 @@
 
     .footer { display: flex; align-items: center; justify-content: space-between; gap: 20px; min-height: 61px; border-top: 1px solid var(--line); color: var(--muted); font-size: 11px; }
     .footer-heart { color: var(--pink); }
+
+    .time-counter {
+      position: fixed;
+      left: 14px;
+      bottom: 14px;
+      z-index: 50;
+      padding: 10px 14px;
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      background: rgba(27, 27, 30, .88);
+      color: var(--muted);
+      font-size: 11px;
+      line-height: 1.5;
+      backdrop-filter: blur(4px);
+    }
+    .time-counter .time-counter-label { color: var(--pink); }
+    .time-counter strong { color: var(--paper); font-weight: 500; }
+    @media (max-width: 700px) { .time-counter { left: 10px; bottom: 10px; font-size: 10px; } }
     @keyframes fade-in { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
 
     @media (max-width: 700px) {
@@ -370,6 +388,8 @@
         <div class="quotes-list" id="quotes-list" aria-live="polite"></div>
       </section>
     </main>
+
+    <aside class="time-counter" id="time-counter" aria-live="off"><span class="time-counter-label">od 29 października 2026 ♡</span><br><span id="time-counter-value"><strong>…</strong></span></aside>
 
     <footer class="footer"><span>zrobione po cichu, z myślą o Tobie</span><span class="footer-heart">♥</span></footer>
   </div>
@@ -966,6 +986,28 @@
       'Za to, że jesteś osobą, którą chcę kochać coraz bardziej.',
       'Za to, że mogę powiedzieć: bardzo się cieszę, że Cię poznałem.'
     ];
+
+    const timeCounterValue = document.querySelector('#time-counter-value');
+    const COUNTER_START = new Date('2026-10-29T00:00:00');
+
+    function formatElapsedTime(from, to) {
+      let seconds = Math.max(0, Math.floor((to - from) / 1000));
+      const days = Math.floor(seconds / 86400);
+      seconds -= days * 86400;
+      const hours = Math.floor(seconds / 3600);
+      seconds -= hours * 3600;
+      const minutes = Math.floor(seconds / 60);
+      seconds -= minutes * 60;
+      const daysLabel = days === 1 ? 'dzień' : (days % 10 === 1 && days % 100 !== 11 ? 'dzień' : 'dni');
+      const pad = (value) => String(value).padStart(2, '0');
+      return `<strong>${days} ${daysLabel}, ${pad(hours)}:${pad(minutes)}:${pad(seconds)}</strong> razem z Tobą`;
+    }
+
+    function updateElapsedTime() {
+      timeCounterValue.innerHTML = formatElapsedTime(COUNTER_START, new Date());
+    }
+    updateElapsedTime();
+    setInterval(updateElapsedTime, 1000);
 
     const jarButton = document.querySelector('#jar-button');
     const jarPrompt = document.querySelector('#jar-prompt');
