@@ -461,7 +461,8 @@
         customTasks: readStoredJson('iza-custom-checklist-v1', []),
         removedTasks: readStoredJson('iza-removed-checklist-v1', []),
         quotes: readStoredJson('iza-quotes-v1', []),
-        photos: readStoredJson('iza-gallery-v1', [])
+        photos: readStoredJson('iza-gallery-v1', []),
+        counter: readStoredJson('iza-counter-v1', { startedAt: '2026-10-29T00:00:00' })
       };
     }
 
@@ -471,7 +472,8 @@
         customTasks: Array.isArray(state.customTasks) ? state.customTasks.filter((task) => task && typeof task.id === 'string' && typeof task.text === 'string') : [],
         removedTasks: Array.isArray(state.removedTasks) ? state.removedTasks.filter((id) => typeof id === 'string') : [],
         quotes: Array.isArray(state.quotes) ? state.quotes.filter((quote) => quote && typeof quote.id === 'string' && typeof quote.text === 'string' && typeof quote.explanation === 'string') : [],
-        photos: Array.isArray(state.photos) ? state.photos.filter((photo) => photo && (typeof photo.data === 'string' || typeof photo.url === 'string')) : []
+        photos: Array.isArray(state.photos) ? state.photos.filter((photo) => photo && (typeof photo.data === 'string' || typeof photo.url === 'string')) : [],
+        counter: state.counter && typeof state.counter.startedAt === 'string' ? { startedAt: state.counter.startedAt } : { startedAt: '2026-10-29T00:00:00' }
       };
     }
 
@@ -482,6 +484,7 @@
       localStorage.setItem('iza-removed-checklist-v1', JSON.stringify(normalized.removedTasks));
       localStorage.setItem('iza-quotes-v1', JSON.stringify(normalized.quotes));
       localStorage.setItem('iza-gallery-v1', JSON.stringify(normalized.photos));
+      localStorage.setItem('iza-counter-v1', JSON.stringify(normalized.counter));
       localStorage.setItem(syncVersionStorageKey, updatedAt || '');
     }
 
@@ -988,7 +991,14 @@
     ];
 
     const timeCounterValue = document.querySelector('#time-counter-value');
-    const COUNTER_START = new Date('2026-10-29T00:00:00');
+    let COUNTER_START = (() => {
+      try {
+        const saved = JSON.parse(localStorage.getItem('iza-counter-v1') || '{}');
+        const date = saved && typeof saved.startedAt === 'string' ? new Date(saved.startedAt) : null;
+        if (date && !Number.isNaN(date.getTime())) return date;
+      } catch {}
+      return new Date('2026-10-29T00:00:00');
+    })();
 
     function formatElapsedTime(from, to) {
       let seconds = Math.max(0, Math.floor((to - from) / 1000));
