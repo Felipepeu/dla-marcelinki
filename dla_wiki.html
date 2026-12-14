@@ -681,38 +681,7 @@
     <p class="footer">Masz w sobie tyle piękna, że warto o tym mówić głośno.</p>
   </div>
 
-  <script src="supabase-config.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script>
-    const WIKI_STATE_ID = 'wiki';
-    const supabaseConfig = window.SUPABASE_CONFIG || {};
-    const supabaseUrl = typeof supabaseConfig.url === 'string' ? supabaseConfig.url.replace(/\/$/, '') : '';
-    const supabaseKey = typeof supabaseConfig.publishableKey === 'string' ? supabaseConfig.publishableKey.trim() : '';
-    const supabaseClient = supabaseUrl && supabaseKey && window.supabase?.createClient
-      ? window.supabase.createClient(supabaseUrl, supabaseKey)
-      : null;
-    let cloudReady = false;
-    let cloudApplying = false;
-    let cloudSaveTimer = null;
-    let cloudSaveInProgress = false;
-    let cloudSaveQueued = false;
-    let cloudLastUpdatedAt = '';
-
-    function setWikiSyncStatus(message, state = 'local') {
-      let banner = document.getElementById('wiki-sync-status');
-      if (!banner) {
-        banner = document.createElement('p');
-        banner.id = 'wiki-sync-status';
-        banner.className = 'footer';
-        banner.style.margin = '0 auto 4px';
-        banner.style.fontSize = '0.8rem';
-        const card = document.querySelector('.card');
-        card.insertBefore(banner, card.querySelector('.footer'));
-      }
-      banner.textContent = message;
-      banner.dataset.state = state;
-    }
-
     function createPlaceholderImage(label) {
       const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="400" height="240">
         <rect width="100%" height="100%" fill="#2b1357"/>
@@ -869,15 +838,6 @@
     async function loadState() {
       const storageKeys = ['dolaWiki', 'dolaKolezanki'];
 
-      if (supabaseClient && cloudApplying) {
-        for (const key of storageKeys) {
-          try {
-            const saved = sessionStorage.getItem(key);
-            if (saved) return JSON.parse(saved);
-          } catch (e) { /* ignore */ }
-        }
-      }
-
       for (const key of storageKeys) {
         try {
           const saved = localStorage.getItem(key);
@@ -933,139 +893,6 @@
       return { screens: {}, checklists: {} };
     }
 
-    async function uploadWikiImage(blob) {
-      const extension = ({ 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp', 'image/gif': 'gif' })[blob.type];
-      if (!extension) throw new Error('Screen musi być w formacie JPG, PNG, WebP lub GIF.');
-      const path = `wiki/${crypto.randomUUID()}.${extension}`;
-      const { error } = await supabaseClient.storage.from('shared-photos').upload(path, blob, { contentType: blob.type, upsert: false });
-      if (error) throw error;
-      const { data } = supabaseClient.storage.from('shared-photos').getPublicUrl(path);
-      return data.publicUrl;
-    }
-
-    async function readWikiStateFromCloud() {
-      const { data, error } = await supabaseClient.from('shared_site_state').select('payload, updated_at').eq('id', WIKI_STATE_ID).maybeSingle();
-      if (error) throw error;
-      return data;
-    }
-
-    async function saveWikiStateToCloud() {
-      if (cloudSaveInProgress || cloudApplying || !cloudReady) {
-        cloudSaveQueued = true;
-        return;
-      }
-      cloudSaveInProgress = true;
-      cloudSaveQueued = false;
-      setWikiSyncStatus('Zapisywanie zmian…', 'local');
-      try {
-        const localState = readLocalWikiState();
-        const remotePhotos = await Promise.all(localState.photosToUpload.map(uploadWikiImage));
-        const payload = JSON.parse(JSON.stringify(localState.payload));
-        await Promise.all(localState.photosToUpload.map(async (meta) => {
-          const url = remotePhotos.shift();
-          const gallery = payload.screens[meta.galleryKey];
-          if (Array.isArray(gallery)) {
-            const item = gallery.find((entry) => entry && entry.kind === 'file' && entry.id === meta.imageId);
-            if (item) { item.kind = 'url'; item.src = url; delete item.id; }
-          }
-        }));
-        const { data, error } = await supabaseClient.from('shared_site_state')
-          .upsert({ id: WIKI_STATE_ID, payload }, { onConflict: 'id' })
-          .select('updated_at')
-          .single();
-        if (error) throw error;
-        cloudLastUpdatedAt = data.updated_at;
-        setWikiSyncStatus('Zmiany synchronizują się z innymi urządzeniami', 'connected');
-      } catch (error) {
-        console.error('Supabase wiki sync failed:', error);
-        setWikiSyncStatus('Błąd synchronizacji — sprawdź konfigurację Supabase', 'error');
-      } finally {
-        cloudSaveInProgress = false;
-        if (cloudSaveQueued) scheduleWikiCloudSave();
-      }
-    }
-
-    function scheduleWikiCloudSave() {
-      if (!cloudReady || cloudApplying) return;
-      clearTimeout(cloudSaveTimer);
-      cloudSaveTimer = setTimeout(saveWikiStateToCloud, 600);
-    }
-
-    async function checkForWikiChanges() {
-      if (!cloudReady || cloudApplying || cloudSaveInProgress || cloudSaveTimer) return;
-      try {
-        const remote = await readWikiStateFromCloud();
-        if (!remote || remote.updated_at === cloudLastUpdatedAt) return;
-        cloudApplying = true;
-        try {
-          localStorage.setItem('dolaWiki', JSON.stringify(remote.payload));
-          sessionStorage.setItem('dolaWiki', JSON.stringify(remote.payload));
-          window.location.reload();
-        } catch (e) {
-          cloudApplying = false;
-        }
-      } catch (error) {
-        console.error('Supabase wiki refresh failed:', error);
-      }
-    }
-
-    async function startWikiSync() {
-      if (!supabaseClient) {
-        setWikiSyncStatus('Dodaj dane Supabase, aby włączyć synchronizację', 'local');
-        return;
-      }
-      setWikiSyncStatus('Łączenie z Supabase…', 'local');
-      try {
-        const remote = await readWikiStateFromCloud();
-        if (remote) {
-          cloudLastUpdatedAt = remote.updated_at;
-          const local = await loadLocalOnlyState();
-          if (JSON.stringify(local) !== JSON.stringify(remote.payload)) {
-            cloudApplying = true;
-            try {
-              localStorage.setItem('dolaWiki', JSON.stringify(remote.payload));
-              sessionStorage.setItem('dolaWiki', JSON.stringify(remote.payload));
-            } catch (e) { /* ignore */ }
-            window.location.reload();
-            return;
-          }
-          cloudReady = true;
-          setWikiSyncStatus('Dane wspólne są aktualne', 'connected');
-        } else {
-          cloudReady = true;
-          await saveWikiStateToCloud();
-        }
-        window.setInterval(checkForWikiChanges, 5000);
-      } catch (error) {
-        console.error('Supabase wiki connection failed:', error);
-        setWikiSyncStatus('Brak połączenia z Supabase — dane lokalne', 'error');
-      }
-    }
-
-    async function loadLocalOnlyState() {
-      const storageKeys = ['dolaWiki', 'dolaKolezanki'];
-      for (const key of storageKeys) {
-        try {
-          const saved = localStorage.getItem(key);
-          if (saved) return JSON.parse(saved);
-        } catch (e) { /* ignore */ }
-      }
-      return { screens: {}, checklists: {} };
-    }
-
-    function readLocalWikiState() {
-      const storageKeys = ['dolaWiki', 'dolaKolezanki'];
-      let payload = { screens: {}, checklists: {} };
-      for (const key of storageKeys) {
-        try {
-          const saved = localStorage.getItem(key);
-          if (saved) { payload = JSON.parse(saved); break; }
-        } catch (e) { /* ignore */ }
-      }
-      const photosToUpload = [];
-      return { payload, photosToUpload };
-    }
-
     async function saveState(data) {
       const serialized = JSON.stringify(data);
       const storageKeys = ['dolaWiki', 'dolaKolezanki'];
@@ -1093,7 +920,18 @@
       } catch (e) {
         // ignore
       }
-      scheduleWikiCloudSave();
+      try {
+        if (window.location.protocol !== 'file:') {
+          await fetch('/api/state', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: serialized,
+            cache: 'no-store'
+          });
+        }
+      } catch (e) {
+        // ignore
+      }
     }
 
     async function saveAllState() {
@@ -1174,7 +1012,6 @@
     }
 
     async function initPage() {
-      startWikiSync();
       await loadAllState();
 
       document.querySelectorAll('.tab-button').forEach(button => {
@@ -1242,19 +1079,6 @@
 
           if (file) {
             try {
-              if (supabaseClient && cloudReady) {
-                try {
-                  const publicUrl = await uploadWikiImage(file);
-                  await appendCard({ kind: 'url', src: publicUrl, label: file.name });
-                  urlInput.value = '';
-                  fileInput.value = '';
-                  return;
-                } catch (uploadError) {
-                  console.error('Photo upload failed:', uploadError);
-                  status.textContent = 'Nie udało się przesłać zdjęcia do chmury — zapisuję lokalnie.';
-                  status.classList.add('error');
-                }
-              }
               const imageId = makeImageId();
               await saveImageToDb(imageId, file);
               await appendCard({ kind: 'file', id: imageId, tempSrc: URL.createObjectURL(file), label: file.name });
