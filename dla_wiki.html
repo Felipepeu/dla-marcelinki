@@ -1,0 +1,1118 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dla Wiki</title>
+  <style>
+    :root {
+      --bg1: #140b24;
+      --bg2: #2b1357;
+      --bg3: #6c2bd1;
+      --accent: #d8b4ff;
+      --accent-strong: #f5e1ff;
+      --text: #fef7ff;
+      --muted: #e5d1ff;
+      --shadow: rgba(0, 0, 0, 0.25);
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+      color: var(--text);
+      min-height: 100dvh;
+      background: radial-gradient(circle at top left, #4d1f8a 0%, var(--bg2) 35%, var(--bg1) 100%);
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      overflow-x: hidden;
+      overflow-y: auto;
+      position: relative;
+      padding: clamp(10px, 2.5vw, 20px);
+    }
+
+    .orb {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(6px);
+      opacity: 0.35;
+      animation: float 10s ease-in-out infinite;
+      pointer-events: none;
+    }
+
+    .orb.one { width: 220px; height: 220px; background: #9b5cff; top: 8%; left: 10%; }
+    .orb.two { width: 160px; height: 160px; background: #c98eff; bottom: 12%; right: 8%; animation-delay: -3s; }
+    .orb.three { width: 120px; height: 120px; background: #6e3ce0; top: 45%; right: 18%; animation-delay: -6s; }
+
+    .card {
+      width: min(100%, 1200px);
+      min-height: calc(100dvh - 32px);
+      background: rgba(255, 255, 255, 0.1);
+      backdrop-filter: blur(18px);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 28px;
+      box-shadow: 0 20px 60px var(--shadow);
+      padding: 28px 24px 34px;
+      position: relative;
+      z-index: 1;
+      text-align: center;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .card::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(120deg, rgba(255,255,255,0.16), rgba(255,255,255,0.02));
+      pointer-events: none;
+    }
+
+    .spark {
+      position: absolute;
+      width: 8px;
+      height: 8px;
+      background: var(--accent-strong);
+      border-radius: 50%;
+      box-shadow: 0 0 12px var(--accent-strong);
+      animation: twinkle 2.4s ease-in-out infinite;
+    }
+
+    .spark:nth-child(1) { top: 18%; left: 14%; animation-delay: 0s; }
+    .spark:nth-child(2) { top: 22%; right: 19%; animation-delay: 0.5s; }
+    .spark:nth-child(3) { bottom: 24%; left: 22%; animation-delay: 1s; }
+    .spark:nth-child(4) { bottom: 18%; right: 16%; animation-delay: 1.5s; }
+
+    h1 {
+      margin: 0 0 16px;
+      font-size: clamp(2rem, 4vw, 3rem);
+      letter-spacing: 0.04em;
+      color: var(--accent-strong);
+      text-shadow: 0 0 12px rgba(255,255,255,0.25);
+    }
+
+    .subtitle {
+      display: block;
+      width: 100%;
+      margin: 0 auto 18px;
+      font-size: 1rem;
+      color: var(--muted);
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      text-align: center;
+    }
+
+    p {
+      margin: 0 auto 18px;
+      font-size: clamp(1rem, 2.2vw, 1.18rem);
+      line-height: 1.8;
+      max-width: 620px;
+      color: var(--text);
+    }
+
+    .highlight {
+      color: #ffd7ff;
+      font-weight: 700;
+    }
+
+    .tabs {
+      margin: 20px auto 0;
+      max-width: 100%;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .tab-buttons,
+    .subtabs {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+      margin-bottom: 12px;
+      width: 100%;
+    }
+
+    .tab-button,
+    .subtab-button {
+      border: 1px solid rgba(255,255,255,0.2);
+      background: rgba(255,255,255,0.14);
+      color: var(--accent-strong);
+      padding: 10px 14px;
+      border-radius: 999px;
+      cursor: pointer;
+      font-size: 0.95rem;
+      transition: 0.2s ease;
+      flex: 1 1 140px;
+      min-width: 0;
+      text-align: center;
+      touch-action: manipulation;
+    }
+
+    .tab-button:hover,
+    .subtab-button:hover {
+      background: rgba(255,255,255,0.24);
+      transform: translateY(-1px);
+    }
+
+    .tab-button.active,
+    .subtab-button.active {
+      background: linear-gradient(135deg, #8c3dff, #c98eff);
+      color: white;
+      box-shadow: 0 8px 20px rgba(140, 61, 255, 0.25);
+    }
+
+    .tab-panels {
+      flex: 1;
+      display: flex;
+      min-height: 0;
+    }
+
+    .tab-panel {
+      display: none;
+      flex: 1;
+      flex-direction: column;
+      background: rgba(255,255,255,0.08);
+      border: 1px solid rgba(255,255,255,0.18);
+      border-radius: 22px;
+      padding: 18px;
+      text-align: left;
+      min-height: 0;
+    }
+
+    .tab-panel.active {
+      display: flex;
+    }
+
+    .subtab-panel {
+      display: none;
+      padding: 16px;
+      background: rgba(255,255,255,0.08);
+      border-radius: 16px;
+      border: 1px solid rgba(255,255,255,0.16);
+      min-height: 260px;
+      margin-top: 6px;
+    }
+
+    .subtab-panel.active {
+      display: block;
+    }
+
+    .panel-title {
+      margin: 0 0 8px;
+      color: var(--accent-strong);
+      font-size: 1.05rem;
+    }
+
+    .panel-list {
+      margin: 0;
+      padding-left: 18px;
+      color: var(--text);
+      line-height: 1.7;
+    }
+
+    .screen-adder {
+      display: grid;
+      grid-template-columns: 1fr auto auto;
+      gap: 10px;
+      margin: 10px 0 14px;
+      align-items: center;
+    }
+
+    .screen-adder input[type="text"],
+    .screen-adder input[type="file"] {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 1px solid rgba(255,255,255,0.16);
+      background: rgba(255,255,255,0.08);
+      color: var(--text);
+      outline: none;
+      font-size: 16px;
+      min-width: 0;
+    }
+
+    .screen-adder button {
+      border: none;
+      padding: 10px 14px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #8c3dff, #c98eff);
+      color: white;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+
+    .screen-gallery {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 12px;
+      margin-top: 8px;
+      min-height: 180px;
+      padding: 10px;
+      border: 1px dashed rgba(255,255,255,0.24);
+      border-radius: 16px;
+      background: rgba(255,255,255,0.04);
+      position: relative;
+    }
+
+    .screen-gallery.empty::before {
+      content: "Dodaj screeny tutaj";
+      display: block;
+      color: rgba(255,255,255,0.75);
+      text-align: center;
+      padding: 40px 0;
+      grid-column: 1 / -1;
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+    }
+
+    .screen-status {
+      grid-column: 1 / -1;
+      color: rgba(255,255,255,0.9);
+      font-size: 0.95rem;
+      min-height: 22px;
+      align-self: start;
+    }
+
+    .screen-status.success {
+      color: #c8f3ff;
+    }
+
+    .screen-status.error {
+      color: #ffbbc2;
+    }
+
+    .screen-card {
+      background: rgba(255,255,255,0.18);
+      border: 1px solid rgba(255,255,255,0.28);
+      border-radius: 14px;
+      overflow: hidden;
+      min-height: 170px;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+    }
+
+    .screen-remove {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      width: 28px;
+      height: 28px;
+      border: none;
+      border-radius: 50%;
+      background: rgba(20, 11, 36, 0.8);
+      color: white;
+      cursor: pointer;
+      font-size: 1rem;
+      line-height: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      backdrop-filter: blur(8px);
+      touch-action: manipulation;
+    }
+
+    .screen-remove:hover {
+      background: rgba(140, 61, 255, 0.95);
+    }
+
+    .screen-card img {
+      width: 100%;
+      height: 140px;
+      object-fit: cover;
+      display: block;
+    }
+
+    .screen-caption {
+      padding: 8px 10px;
+      font-size: 0.9rem;
+      color: var(--accent-strong);
+    }
+
+    .check-list {
+      display: grid;
+      gap: 10px;
+      margin-top: 8px;
+      max-height: 340px;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+
+    .check-list::-webkit-scrollbar {
+      width: 8px;
+    }
+
+    .check-list::-webkit-scrollbar-thumb {
+      background: rgba(255,255,255,0.25);
+      border-radius: 999px;
+    }
+
+    .check-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: rgba(255,255,255,0.08);
+      border: 1px solid rgba(255,255,255,0.16);
+      cursor: pointer;
+      transition: 0.2s ease;
+      touch-action: manipulation;
+    }
+
+    .check-item:hover {
+      background: rgba(255,255,255,0.15);
+    }
+
+    .check-item input {
+      width: 18px;
+      height: 18px;
+      accent-color: #8c3dff;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .check-item span {
+      color: var(--text);
+    }
+
+    .check-item input:checked + span {
+      text-decoration: line-through;
+      color: var(--muted);
+    }
+
+    .heart {
+      display: inline-block;
+      margin-top: 10px;
+      font-size: 2rem;
+      animation: pulse 1.5s ease-in-out infinite;
+    }
+
+    .footer {
+      margin-top: 18px;
+      font-size: 0.95rem;
+      color: var(--muted);
+    }
+
+    @keyframes float {
+      0%, 100% { transform: translateY(0px) scale(1); }
+      50% { transform: translateY(-14px) scale(1.06); }
+    }
+
+    @keyframes twinkle {
+      0%, 100% { opacity: 0.3; transform: scale(0.8); }
+      50% { opacity: 1; transform: scale(1.35); }
+    }
+
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.15); }
+    }
+
+    @media (max-width: 768px) {
+      body { padding: 10px; }
+      .card {
+        min-height: auto;
+        padding: 20px 14px 24px;
+        border-radius: 22px;
+      }
+      .tabs { margin-top: 16px; }
+      .screen-adder {
+        grid-template-columns: 1fr;
+      }
+      .screen-adder button {
+        width: 100%;
+      }
+      .screen-gallery {
+        grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      }
+    }
+
+    @media (max-width: 480px) {
+      .card { padding: 18px 12px 20px; }
+      h1 {
+        font-size: 1.75rem;
+        line-height: 1.2;
+      }
+      .subtitle {
+        font-size: 0.85rem;
+        letter-spacing: 0.06em;
+      }
+      p {
+        font-size: 0.98rem;
+        line-height: 1.7;
+      }
+      .tab-button,
+      .subtab-button {
+        padding: 10px 12px;
+        font-size: 0.9rem;
+      }
+      .subtab-panel {
+        padding: 12px;
+        min-height: 220px;
+      }
+      .screen-gallery {
+        grid-template-columns: 1fr;
+      }
+      .screen-card img {
+        height: 120px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="orb one"></div>
+  <div class="orb two"></div>
+  <div class="orb three"></div>
+
+  <div class="card">
+    <div class="spark"></div>
+    <div class="spark"></div>
+    <div class="spark"></div>
+    <div class="spark"></div>
+
+    <p class="subtitle">Dla mojej najlepszej osoby</p>
+    <h1>Dla Wiki</h1>
+    <p>
+      Chcę Ci powiedzieć, że jesteś <span class="highlight">świetna</span>, <span class="highlight">ciepła</span> i naprawdę wyjątkowa.
+      Każdy moment spędzony razem jest dla mnie ważny — nasze rozmowy, śmiech, wspólne granie i te wszystkie chwile, które robią świat trochę jaśniejszym.
+    </p>
+    <p>
+      Od Minecrafta, przez Peak, CS, aż po Valorant — zawsze jest z Tobą super, nawet kiedy po prostu jesteśmy razem.
+      Dziękuję Ci za to, że jesteś przy mnie i że potrafisz poprawić mi dzień po prostu swoim istnieniem.
+    </p>
+
+    <div class="tabs">
+      <div class="tab-buttons">
+        <button class="tab-button active" data-tab="minecraft">Minecraft</button>
+        <button class="tab-button" data-tab="peak">Peak</button>
+        <button class="tab-button" data-tab="cs">CS</button>
+        <button class="tab-button" data-tab="valorant">Valorant</button>
+        <button class="tab-button" data-tab="surprise">Niespodzianka</button>
+      </div>
+
+      <div class="tab-panels">
+        <div class="tab-panel active" id="minecraft">
+          <div class="subtabs">
+            <button class="subtab-button active" data-subtab="minecraft-screens">Screeny wspólne</button>
+            <button class="subtab-button" data-subtab="minecraft-checklist">Checklista</button>
+            <button class="subtab-button" data-subtab="minecraft-memories">Wspomnienia</button>
+          </div>
+          <div class="subtab-panel active" id="minecraft-screens">
+            <h3 class="panel-title">📸 Najlepsze chwile</h3>
+            <div class="screen-adder">
+              <input type="text" class="screen-url" placeholder="Wklej link do screena" />
+              <input type="file" class="screen-file" accept="image/*" />
+              <button type="button" class="screen-add">Dodaj screen</button>
+            </div>
+            <div class="screen-gallery empty" data-gallery="minecraft"></div>
+          </div>
+          <div class="subtab-panel" id="minecraft-checklist">
+            <h3 class="panel-title">✅ Checklista</h3>
+            <div class="check-list">
+              <label class="check-item"><input type="checkbox"><span>speedrun poniżej godziny</span></label>
+              <label class="check-item"><input type="checkbox"><span>Zbudować gigantyczne miasto</span></label>
+              <label class="check-item"><input type="checkbox"><span>przeżyć 100 dni na minecraft hardcore</span></label>
+              <label class="check-item"><input type="checkbox"><span>przeżyć 1000 dni na minecraft hardcore</span></label>
+              <label class="check-item"><input type="checkbox"><span>zdobyć full set udekorowany</span></label>
+              <label class="check-item"><input type="checkbox"><span>zagrać na modach</span></label>
+            </div>
+          </div>
+          <div class="subtab-panel" id="minecraft-memories">
+            <h3 class="panel-title">💜 Wspomnienia</h3>
+            <ul class="panel-list">
+              <li>Każda gra z Tobą robi się lepsza nawet zwykłe chwile wyglądają wtedy magicznie.</li>
+              <li>Najlepiej wspominam nasze wspólne chwile, kiedy śmiejemy się z byle czego i wszystko wydaje się prostsze.</li>
+              <li>To właśnie z Tobą chce się wracać do gier, bo z Tobą nawet zwykła sesja staje się czymś wyjątkowym.</li>
+              <li>Wspólne buildy, śmieszne momenty i te małe rozmowy zostają w głowie na długo.</li>
+              <li>Najbardziej lubię to, że z Tobą można po prostu być sobą i nadal czuć się świetnie.</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="tab-panel" id="peak">
+          <div class="subtabs">
+            <button class="subtab-button active" data-subtab="peak-screens">Screeny wspólne</button>
+            <button class="subtab-button" data-subtab="peak-checklist">Checklista</button>
+            <button class="subtab-button" data-subtab="peak-memories">Wspomnienia</button>
+          </div>
+          <div class="subtab-panel active" id="peak-screens">
+            <h3 class="panel-title">📸 Peak</h3>
+            <div class="screen-adder">
+              <input type="text" class="screen-url" placeholder="Wklej link do screena" />
+              <input type="file" class="screen-file" accept="image/*" />
+              <button type="button" class="screen-add">Dodaj screen</button>
+            </div>
+            <div class="screen-gallery empty" data-gallery="peak"></div>
+          </div>
+          <div class="subtab-panel" id="peak-checklist">
+            <h3 class="panel-title">✅ Checklista</h3>
+            <div class="check-list">
+              <label class="check-item"><input type="checkbox"><span>Przejść gre tylko we 2</span></label>
+              <label class="check-item"><input type="checkbox"><span>Zrobić wspólną sesję bez stresu i z dużą dawką śmiechu</span></label>
+              <label class="check-item"><input type="checkbox"><span>Zachować kilka dobrych momentów na pamiątkę</span></label>
+              <label class="check-item"><input type="checkbox"><span>Przejść gre bez ani 1 śmierci</span></label>
+              <label class="check-item"><input type="checkbox"><span>bingo w peak</span></label>
+              <label class="check-item"><input type="checkbox"><span>Speedrun peak</span></label>
+            </div>
+          </div>
+          <div class="subtab-panel" id="peak-memories">
+            <h3 class="panel-title">💜 Wspomnienia</h3>
+            <ul class="panel-list">
+              <li>To właśnie z Tobą jest najprzyjemniej nawet kiedy wszystko idzie nie do końca po naszej myśli.</li>
+              <li>Każda sesja zostawia uśmiech i ten przyjemny, lekki klimat po wspólnym czasie.</li>
+              <li>Wspólnie robi się wszystko lepiej, nawet te najprostsze momenty stają się czymś wyjątkowym.</li>
+              <li>Najbardziej lubię te chwile, kiedy śmiejemy się z głupot i po prostu dobrze się bawimy.</li>
+              <li>Wspólnie nawet krótkie granie potrafi zamienić się w świetną wspomnianą historię.</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="tab-panel" id="cs">
+          <div class="subtabs">
+            <button class="subtab-button active" data-subtab="cs-screens">Screeny wspólne</button>
+            <button class="subtab-button" data-subtab="cs-checklist">Checklista</button>
+            <button class="subtab-button" data-subtab="cs-memories">Wspomnienia</button>
+          </div>
+          <div class="subtab-panel active" id="cs-screens">
+            <h3 class="panel-title">📸 CS</h3>
+            <div class="screen-adder">
+              <input type="text" class="screen-url" placeholder="Wklej link do screena" />
+              <input type="file" class="screen-file" accept="image/*" />
+              <button type="button" class="screen-add">Dodaj screen</button>
+            </div>
+            <div class="screen-gallery empty" data-gallery="cs"></div>
+          </div>
+          <div class="subtab-panel" id="cs-checklist">
+            <h3 class="panel-title">✅ Checklista</h3>
+            <div class="check-list">
+              <label class="check-item"><input type="checkbox"><span>uzbierać łącznie 40 killi</span></label>
+              <label class="check-item"><input type="checkbox"><span>zrobić funny moments</span></label>
+              <label class="check-item"><input type="checkbox"><span>Miło spędzić czas razem bez pośpiechu</span></label>
+              <label class="check-item"><input type="checkbox"><span>wbić golda nove</span></label>
+              <label class="check-item"><input type="checkbox"><span>nauczyć sie smokeow</span></label>
+              <label class="check-item"><input type="checkbox"><span>otworzyć skrzynki</span></label>
+            </div>
+          </div>
+          <div class="subtab-panel" id="cs-memories">
+            <h3 class="panel-title">💜 Wspomnienia</h3>
+            <ul class="panel-list">
+              <li>Wspólne granie zawsze jest świetne, bo z Tobą nawet zwykła runda ma swój klimat.</li>
+              <li>Najlepsze są te spontaniczne chwile, kiedy nic nie planujemy, a i tak wszystko wychodzi świetnie.</li>
+              <li>Z Tobą nawet zwykła runda ma wyjątkowy charakter i zawsze zostaje w pamięci.</li>
+              <li>Najbardziej lubię te momenty, kiedy śmiejemy się z głupot, a potem wspominamy je jeszcze długo.</li>
+              <li>Wspólnie gra się nie tylko lepiej, ale też przyjemniej i bardziej naturalnie.</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="tab-panel" id="valorant">
+          <div class="subtabs">
+            <button class="subtab-button active" data-subtab="valorant-screens">Screeny wspólne</button>
+            <button class="subtab-button" data-subtab="valorant-checklist">Checklista</button>
+            <button class="subtab-button" data-subtab="valorant-memories">Wspomnienia</button>
+          </div>
+          <div class="subtab-panel active" id="valorant-screens">
+            <h3 class="panel-title">📸 Valorant</h3>
+            <div class="screen-adder">
+              <input type="text" class="screen-url" placeholder="Wklej link do screena" />
+              <input type="file" class="screen-file" accept="image/*" />
+              <button type="button" class="screen-add">Dodaj screen</button>
+            </div>
+            <div class="screen-gallery empty" data-gallery="valorant"></div>
+          </div>
+          <div class="subtab-panel" id="valorant-checklist">
+            <h3 class="panel-title">✅ Checklista</h3>
+            <div class="check-list">
+              <label class="check-item"><input type="checkbox"><span>wbić plat 2 (nareszcie)</span></label>
+              <label class="check-item"><input type="checkbox"><span>zagrać na rankedzie postacią po raz 1</span></label>
+              <label class="check-item"><input type="checkbox"><span>Spędzić wspólnie czas bez pośpiechu i bez stresu</span></label>
+              <label class="check-item"><input type="checkbox"><span>grać tylko określonymi brońmi</span></label>
+              <label class="check-item"><input type="checkbox"><span>duo ace</span></label>
+              <label class="check-item"><input type="checkbox"><span>spróbować zrobić ace pistolem na zwykłej rundzie</span></label>
+            </div>
+          </div>
+          <div class="subtab-panel" id="valorant-memories">
+            <h3 class="panel-title">💜 Wspomnienia</h3>
+            <ul class="panel-list">
+              <li>Każda gra z Tobą jest wyjątkowa, bo z Tobą nawet zwykłe chwile mają większy sens.</li>
+              <li>To wspólne chwile są najważniejsze — te małe, ciche, ale naprawdę dobre momenty.</li>
+              <li>Nie muszę nic mówić — i tak wszystko czuć, kiedy jesteśmy razem.</li>
+              <li>Najbardziej lubię te chwile, kiedy wszystko jest proste, a i tak jest wyjątkowo.</li>
+              <li>Wspólne gry, rozmowy i śmiech zostają w pamięci na bardzo długo.</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="tab-panel" id="surprise">
+          <div class="subtabs">
+            <button class="subtab-button active" data-subtab="surprise-thanks">Podziękowania</button>
+            <button class="subtab-button" data-subtab="surprise-compliments">Komplementy</button>
+          </div>
+          <div class="subtab-panel active" id="surprise-thanks">
+            <h3 class="panel-title">✨ Podziękowania</h3>
+            <ul class="panel-list">
+              <li>Dziękuję Ci za cierpliwość, gdy wszystko nie idzie idealnie i za to, że zawsze jesteś przy mnie.</li>
+              <li>Dziękuję Ci za uśmiech, który potrafi poprawić mi nawet najtrudniejszy dzień.</li>
+              <li>Dziękuję Ci za wszystkie wspólne chwile nawet te najprostsze są dla mnie bardzo ważne.</li>
+              <li>Dziękuję Ci za to, że jesteś kimś, przy kim można być sobą bez żadnego udawania.</li>
+              <li>Dziękuję Ci za to, że sprawiasz, że świat wydaje się trochę cieplejszy i przyjaźniejszy.</li>
+            </ul>
+          </div>
+          <div class="subtab-panel" id="surprise-compliments">
+            <h3 class="panel-title">💖 Komplementy</h3>
+            <ul class="panel-list">
+              <li>Jesteś wyjątkowa — masz w sobie coś, co robi ludziom dobrze po prostu przez to, że jesteś.</li>
+              <li>Masz piękne serce, ciepły sposób bycia i ogromne dobro w spojrzeniu.</li>
+              <li>Jesteś mądra, czuła, zabawna i naprawdę niezastąpiona.</li>
+              <li>Masz ten rodzaj energii, który sprawia, że ludzie chcą być bliżej Ciebie.</li>
+              <li>Jesteś świetna właśnie dlatego, że jesteś sobą — i to jest coś naprawdę niezwykłego.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="heart">💜</div>
+    <p class="footer">Masz w sobie tyle piękna, że warto o tym mówić głośno.</p>
+  </div>
+
+  <script>
+    function createPlaceholderImage(label) {
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="400" height="240">
+        <rect width="100%" height="100%" fill="#2b1357"/>
+        <circle cx="200" cy="95" r="56" fill="#8c3dff"/>
+        <rect x="110" y="164" width="180" height="24" rx="12" fill="#c98eff"/>
+        <text x="50%" y="140" fill="#f5e1ff" font-family="Segoe UI" font-size="18" text-anchor="middle">${label}</text>
+      </svg>`;
+      return 'data:image/svg+xml;charset=UTF-8,' + encodeURIComponent(svg);
+    }
+
+    function makeImageId() {
+      if (window.crypto && typeof window.crypto.randomUUID === 'function') {
+        return window.crypto.randomUUID();
+      }
+      return `img-${Date.now()}-${Math.random().toString(16).slice(2)}`;
+    }
+
+    function openImageDb() {
+      return new Promise((resolve, reject) => {
+        const request = indexedDB.open('dlaWikiImages', 1);
+        request.onupgradeneeded = event => {
+          const db = event.target.result;
+          if (!db.objectStoreNames.contains('images')) {
+            db.createObjectStore('images', { keyPath: 'id' });
+          }
+        };
+        request.onsuccess = () => resolve(request.result);
+        request.onerror = () => reject(request.error);
+      });
+    }
+
+    async function saveImageToDb(id, blob) {
+      const db = await openImageDb();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction('images', 'readwrite');
+        tx.objectStore('images').put({ id, blob, type: blob.type || 'application/octet-stream' });
+        tx.oncomplete = () => resolve(id);
+        tx.onerror = () => reject(tx.error);
+      });
+    }
+
+    async function getImageFromDb(id) {
+      const db = await openImageDb();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction('images', 'readonly');
+        const request = tx.objectStore('images').get(id);
+        request.onsuccess = () => resolve(request.result ? request.result.blob : null);
+        request.onerror = () => reject(request.error);
+      });
+    }
+
+    async function deleteImageFromDb(id) {
+      if (!id) return;
+      const db = await openImageDb();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction('images', 'readwrite');
+        tx.objectStore('images').delete(id);
+        tx.oncomplete = () => resolve();
+        tx.onerror = () => reject(tx.error);
+      });
+    }
+
+    async function createScreenCard(item, onRemove) {
+      const card = document.createElement('div');
+      card.className = 'screen-card';
+      if (item && item.kind === 'file' && item.id) {
+        card.dataset.imageKind = 'file';
+        card.dataset.imageId = item.id;
+      } else {
+        card.dataset.imageKind = 'url';
+      }
+      const removeButton = document.createElement('button');
+      removeButton.className = 'screen-remove';
+      removeButton.type = 'button';
+      removeButton.setAttribute('aria-label', 'Usuń screen');
+      removeButton.textContent = '×';
+      removeButton.addEventListener('click', async event => {
+        event.stopPropagation();
+        if (card.dataset.imageKind === 'file' && card.dataset.imageId) {
+          await deleteImageFromDb(card.dataset.imageId);
+        }
+        card.remove();
+        if (typeof onRemove === 'function') {
+          await onRemove();
+        }
+      });
+      const img = document.createElement('img');
+      const label = item?.label || 'Nowy screen';
+      img.alt = label;
+      if (item?.kind === 'file' && item.id) {
+        if (item.tempSrc) {
+          img.src = item.tempSrc;
+        } else {
+          const blob = await getImageFromDb(item.id);
+          img.src = blob ? URL.createObjectURL(blob) : createPlaceholderImage(label);
+        }
+      } else {
+        img.src = item?.src || createPlaceholderImage(label);
+      }
+      img.onerror = () => {
+        img.src = createPlaceholderImage(label);
+      };
+      const caption = document.createElement('div');
+      caption.className = 'screen-caption';
+      caption.textContent = label;
+      card.appendChild(removeButton);
+      card.appendChild(img);
+      card.appendChild(caption);
+      return card;
+    }
+
+    function refreshShareLink() {
+      const input = document.getElementById('share-link');
+      if (!input) return;
+      input.value = window.location.href;
+    }
+
+    function encodeStateForUrl(data) {
+      const serialized = JSON.stringify(data);
+      return btoa(unescape(encodeURIComponent(serialized)));
+    }
+
+    function decodeStateFromUrl(encoded) {
+      if (!encoded) return null;
+      try {
+        return JSON.parse(decodeURIComponent(escape(atob(encoded))));
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function getStateFromUrl() {
+      const params = new URLSearchParams(window.location.search);
+      return decodeStateFromUrl(params.get('state'));
+    }
+
+    function shouldStoreInUrl(data) {
+      if (!data) return false;
+      const serialized = JSON.stringify(data);
+      if (serialized.length > 18000) return false;
+      return !serialized.includes('data:image');
+    }
+
+    function updateUrlWithState(data) {
+      const url = new URL(window.location.href);
+      if (shouldStoreInUrl(data) && (Object.keys(data.screens || {}).length > 0 || Object.keys(data.checklists || {}).length > 0)) {
+        url.searchParams.set('state', encodeStateForUrl(data));
+      } else {
+        url.searchParams.delete('state');
+      }
+      window.history.replaceState({}, '', url.toString());
+    }
+
+    async function loadState() {
+      const storageKeys = ['dolaWiki', 'dolaKolezanki'];
+
+      for (const key of storageKeys) {
+        try {
+          const saved = localStorage.getItem(key);
+          if (saved) {
+            return JSON.parse(saved);
+          }
+        } catch (e) {
+          // ignore
+        }
+      }
+
+      for (const key of storageKeys) {
+        try {
+          const saved = sessionStorage.getItem(key);
+          if (saved) {
+            return JSON.parse(saved);
+          }
+        } catch (e) {
+          // ignore
+        }
+      }
+
+      try {
+        const response = await fetch('/api/state', { cache: 'no-store' });
+        if (response.ok) {
+          const fromServer = await response.json();
+          if (fromServer) {
+            return fromServer;
+          }
+        }
+      } catch (e) {
+        // ignore
+      }
+
+      try {
+        const fromUrl = getStateFromUrl();
+        if (fromUrl) {
+          return fromUrl;
+        }
+      } catch (e) {
+        // ignore
+      }
+
+      try {
+        const saved = window.name;
+        if (saved) {
+          return JSON.parse(saved);
+        }
+      } catch (e) {
+        // ignore
+      }
+
+      return { screens: {}, checklists: {} };
+    }
+
+    async function saveState(data) {
+      const serialized = JSON.stringify(data);
+      const storageKeys = ['dolaWiki', 'dolaKolezanki'];
+      for (const key of storageKeys) {
+        try {
+          localStorage.setItem(key, serialized);
+        } catch (e) {
+          // ignore
+        }
+      }
+      for (const key of storageKeys) {
+        try {
+          sessionStorage.setItem(key, serialized);
+        } catch (e) {
+          // ignore
+        }
+      }
+      try {
+        window.name = serialized;
+      } catch (e) {
+        // ignore
+      }
+      try {
+        updateUrlWithState(data);
+      } catch (e) {
+        // ignore
+      }
+      try {
+        if (window.location.protocol !== 'file:') {
+          await fetch('/api/state', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: serialized,
+            cache: 'no-store'
+          });
+        }
+      } catch (e) {
+        // ignore
+      }
+    }
+
+    async function saveAllState() {
+      const data = await loadState();
+      data.screens = data.screens || {};
+      data.checklists = data.checklists || {};
+
+      document.querySelectorAll('.screen-gallery').forEach(gallery => {
+        const key = gallery.dataset.gallery || gallery.closest('.tab-panel')?.id;
+        if (!key) return;
+        const items = [];
+        gallery.querySelectorAll('.screen-card').forEach(card => {
+          const img = card.querySelector('img');
+          const caption = card.querySelector('.screen-caption');
+          if (img && caption) {
+            if (card.dataset.imageKind === 'file' && card.dataset.imageId) {
+              items.push({ kind: 'file', id: card.dataset.imageId, label: caption.textContent });
+            } else {
+              items.push({ kind: 'url', src: img.src, label: caption.textContent });
+            }
+          }
+        });
+        data.screens[key] = items;
+      });
+
+      document.querySelectorAll('.subtab-panel[id$="-checklist"]').forEach(panel => {
+        const key = panel.id;
+        const values = [];
+        panel.querySelectorAll('.check-item input').forEach(input => {
+          values.push(input.checked);
+        });
+        data.checklists[key] = values;
+      });
+
+      await saveState(data);
+    }
+
+    async function loadAllState() {
+      const data = await loadState();
+      for (const [key, items] of Object.entries(data.screens || {})) {
+        const gallery = document.querySelector(`.screen-gallery[data-gallery="${key}"]`) || document.querySelector(`.tab-panel#${key} .screen-gallery`);
+        if (!gallery || !Array.isArray(items)) continue;
+        gallery.innerHTML = '';
+        if (items.length === 0) {
+          gallery.classList.add('empty');
+          continue;
+        }
+        gallery.classList.remove('empty');
+        for (const item of items) {
+          if (item?.kind === 'file' && item.id) {
+            const card = await createScreenCard(item, async () => {
+              if (!gallery.querySelector('.screen-card')) {
+                gallery.classList.add('empty');
+              }
+              await saveAllState();
+            });
+            gallery.appendChild(card);
+          } else if (item?.src) {
+            const card = await createScreenCard({ kind: 'url', src: item.src, label: item.label }, async () => {
+              if (!gallery.querySelector('.screen-card')) {
+                gallery.classList.add('empty');
+              }
+              await saveAllState();
+            });
+            gallery.appendChild(card);
+          }
+        }
+      }
+
+      Object.entries(data.checklists || {}).forEach(([key, values]) => {
+        const panel = document.getElementById(key);
+        if (!panel || !Array.isArray(values)) return;
+        panel.querySelectorAll('.check-item input').forEach((input, index) => {
+          input.checked = !!values[index];
+        });
+      });
+
+    }
+
+    async function initPage() {
+      await loadAllState();
+
+      document.querySelectorAll('.tab-button').forEach(button => {
+        button.addEventListener('click', () => {
+          const tabs = button.closest('.tabs');
+          const buttons = tabs.querySelectorAll('.tab-button');
+          buttons.forEach(btn => btn.classList.toggle('active', btn === button));
+          tabs.querySelectorAll('.tab-panel').forEach(panel => {
+            panel.classList.toggle('active', panel.id === button.dataset.tab);
+          });
+        });
+      });
+
+      document.querySelectorAll('.subtab-button').forEach(button => {
+        button.addEventListener('click', () => {
+          const panel = button.closest('.tab-panel');
+          const buttons = panel.querySelectorAll('.subtab-button');
+          buttons.forEach(btn => btn.classList.toggle('active', btn === button));
+          panel.querySelectorAll('.subtab-panel').forEach(content => {
+            content.classList.toggle('active', content.id === button.dataset.subtab);
+          });
+        });
+      });
+
+      document.querySelectorAll('.subtab-panel').forEach(panel => {
+        panel.querySelectorAll('.check-item input').forEach(input => {
+          input.addEventListener('change', saveAllState);
+        });
+      });
+
+      document.querySelectorAll('.screen-adder').forEach(adder => {
+        const addButton = adder.querySelector('.screen-add');
+        const urlInput = adder.querySelector('.screen-url');
+        const fileInput = adder.querySelector('.screen-file');
+        const gallery = adder.nextElementSibling;
+        const status = document.createElement('div');
+        status.className = 'screen-status';
+        gallery.parentNode.insertBefore(status, gallery);
+
+        const addScreen = async () => {
+          const url = urlInput.value.trim();
+          const file = fileInput.files && fileInput.files[0];
+          status.textContent = '';
+          status.classList.remove('success', 'error');
+
+          if (!url && !file) {
+            status.textContent = 'Wklej link lub wybierz plik, aby dodać screen.';
+            status.classList.add('error');
+            return;
+          }
+
+          const appendCard = async (item) => {
+            gallery.classList.remove('empty');
+            const card = await createScreenCard(item, async () => {
+              if (!gallery.querySelector('.screen-card')) {
+                gallery.classList.add('empty');
+              }
+              await saveAllState();
+            });
+            gallery.appendChild(card);
+            status.textContent = 'Screen został dodany!';
+            status.classList.add('success');
+            await saveAllState();
+          };
+
+          if (file) {
+            try {
+              const imageId = makeImageId();
+              await saveImageToDb(imageId, file);
+              await appendCard({ kind: 'file', id: imageId, tempSrc: URL.createObjectURL(file), label: file.name });
+            } catch (e) {
+              status.textContent = 'Błąd odczytu pliku. Spróbuj jeszcze raz.';
+              status.classList.add('error');
+            }
+          } else {
+            await appendCard({ kind: 'url', src: url, label: 'Nowy screen' });
+          }
+
+          urlInput.value = '';
+          fileInput.value = '';
+        };
+
+        addButton.addEventListener('click', () => {
+          addScreen().catch(() => {
+            status.textContent = 'Błąd dodania screena.';
+            status.classList.add('error');
+          });
+        });
+        urlInput.addEventListener('keydown', event => {
+          if (event.key === 'Enter') {
+            event.preventDefault();
+            addScreen().catch(() => {
+              status.textContent = 'Błąd dodania screena.';
+              status.classList.add('error');
+            });
+          }
+        });
+      });
+    }
+
+    document.addEventListener('DOMContentLoaded', initPage);
+  </script>
+</body>
+</html>
