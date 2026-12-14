@@ -2,7 +2,7 @@
 -- This no-login setup allows anyone with the site URL to edit shared content.
 
 create table if not exists public.shared_site_state (
-  id text primary key check (id = 'main'),
+  id text primary key check (id in ('main', 'wiki')),
   payload jsonb not null,
   updated_at timestamptz not null default now()
 );
